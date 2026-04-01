@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الكاتب الرقمي المؤتمت | Automated Digital Writer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0f1a 0%, #0a1927 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            color: #888;
+            font-size: 1.1em;
+        }
+        
+        .status-bar {
+            background: rgba(0,0,0,0.4);
+            padding: 15px 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .status-item {
+            background: rgba(255,255,255,0.1);
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.9em;
+        }
+        
+        .refresh-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-bottom: 30px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            transition: transform 0.2s;
+        }
+        
+        .refresh-btn:hover {
+            transform: scale(1.02);
+        }
+        
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 25px;
+        }
+        
+        .news-card {
+            background: rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border-left: 4px solid #ff6b6b;
+            transition: transform 0.2s;
+        }
+        
+        .news-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.12);
+        }
+        
+        .category {
+            font-size: 0.75em;
+            color: #ff6b6b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+        
+        .title {
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+        
+        .summary {
+            color: #aaa;
+            font-size: 0.85em;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+        
+        .meta {
+            font-size: 0.7em;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .btn-generate {
+            background: #ff6b6b;
+            border: none;
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 0.85em;
+            transition: background 0.2s;
+        }
+        
+        .btn-generate:hover {
+          background: #ff5252;
+        }
+        
+        .script-area {
+            background: #0a0f1a;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        pre {
+            background: #000;
+            padding: 12px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: monospace;
+            font-size: 0.7em;
+            white-space: pre-wrap;
+            color: #4ecdc4;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-size: 0.8em;
+            margin-top: 40px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #888;
+        }
+        
+        @media (max-width: 600px) {
+            .news-grid {
+                grid-template-columns: 1fr;
+            }
+            h1 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✍️ الكاتب الرقمي المؤتمت</h1>
+            <h1 style="font-size: 1.5em; margin-top: 5px;">Automated Digital Writer</h1>
+            <p class="subtitle">أخبار حقيقية من مصادر عالمية | سكربتات جاهزة للتسجيل</p>
+            <p class="subtitle">Real-time News | Ready-to-Record Scripts</p>
+        </div>
+        
+        <div class="status-bar" id="statusBar">
+            <div class="status-item">📰 جاري التحميل...</div>
+            <div class="status-item">🕐 يرجى الانتظار</div>
+            <div class="status-item">🔄 تحديث تلقائي كل 30 دقيقة</div>
+        </div>
+        
+        <button class="refresh-btn" onclick="fetchNews()">🔄 تحديث الأخبار الآن | Refresh Now</button>
+        
+        <div id="newsGrid" class="news-grid">
+            <div class="loading">جاري تحميل الأخبار من المصادر العالمية...</div>
+        </div>
+        
+        <div class="footer">
+            <p>📡 المصادر | Sources: BBC, CNN, Reuters, Al Jazeera, Al Arabiya, TechCrunch</p>
+            <p>🎬 السكربتات جاهزة بنسبة 90% | تحتاج مراجعة نهائية واحدة</p>
+            <p>Scripts are 90% complete | One final review needed</p>
+            <p style="margin-top: 15px;">🇱🇧 دعم خاص للأخبار اللبنانية والفلسطينية والعربية | Special coverage for Lebanon, Palestine, and Arab news</p>
+        </div>
+    </div>
+    
+    <script>
+        // مصادر RSS المجانية - أخبار حقيقية
+        const RSS_SOURCES = [
+            { name: "BBC News", url: "https://feeds.bbci.co.uk/news/rss.xml", category: "🌍 عالمي" },
+            { name: "CNN", url: "https://rss.cnn.com/rss/edition.rss", category: "🌍 عالمي" },
+            { name: "Reuters", url: "https://feeds.reuters.com/reuters/topNews", category: "📰 أخبار" },
+            { name: "الجزيرة", url: "https://www.aljazeera.net/aljazeerarss", category: "🇦🇪 عربي" },
+            { name: "العربية", url: "https://www.alarabiya.net/rss.xml", category: "🇦🇪 عربي" },
+            { name: "TechCrunch", url: "https://techcrunch.com/feed/", category: "💻 تكنولوجيا" },
+            { name: "Wired", url: "https://www.wired.com/feed/rss", category: "💻 تكنولوجيا" },
+            { name: "BBC Sport", url: "https://www.bbc.com/sport/rss.xml", category: "⚽ رياضة" },
+            { name: "Reuters Business", url: "https://feeds.reuters.com/reuters/businessNews", category: "💰 اقتصاد" }
+        ];
+        
+        let allNews = [];
+        
+        async function fetchRSS(url) {
+            try {
+                const proxyUrl = https://api.allorigins.win/get?url=${encodeURIComponent(url)};
+                const response = await fetch(proxyUrl);
+                const data = await response.json();
+                return data.contents;background: #ff5252;
+        }
+        
+        .script-area {
+            background: #0a0f1a;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        pre {
+            background: #000;
+            padding: 12px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: monospace;
+            font-size: 0.7em;
+            white-space: pre-wrap;
+            color: #4ecdc4;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-size: 0.8em;
+            margin-top: 40px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #888;
+        }
+        
+        @media (max-width: 600px) {
+            .news-grid {
+                grid-template-columns: 1fr;
+            }
+            h1 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✍️ الكاتب الرقمي المؤتمت</h1>
+            <h1 style="font-size: 1.5em; margin-top: 5px;">Automated Digital Writer</h1>
+            <p class="subtitle">أخبار حقيقية من مصادر عالمية | سكربتات جاهزة للتسجيل</p>
+            <p class="subtitle">Real-time News | Ready-to-Record Scripts</p>
+        </div>
+        
+        <div class="status-bar" id="statusBar">
+            <div class="status-item">📰 جاري التحميل...</div>
+            <div class="status-item">🕐 يرجى الانتظار</div>
+            <div class="status-item">🔄 تحديث تلقائي كل 30 دقيقة</div>
+        </div>
+        
+        <button class="refresh-btn" onclick="fetchNews()">🔄 تحديث الأخبار الآن | Refresh Now</button>
+        
+        <div id="newsGrid" class="news-grid">
+            <div class="loading">جاري تحميل الأخبار من المصادر العالمية...</div>
+        </div>
+        
+        <div class="footer">
+            <p>📡 المصادر | Sources: BBC, CNN, Reuters, Al Jazeera, Al Arabiya, TechCrunch</p>
+            <p>🎬 السكربتات جاهزة بنسبة 90% | تحتاج مراجعة نهائية واحدة</p>
+            <p>Scripts are 90% complete | One final review needed</p>
+            <p style="margin-top: 15px;">🇱🇧 دعم خاص للأخبار اللبنانية والفلسطينية والعربية | Special coverage for Lebanon, Palestine, and Arab news</p>
+        </div>
+    </div>
+    
+    <script>
+        // مصادر RSS المجانية - أخبار حقيقية
+        const RSS_SOURCES = [
+            { name: "BBC News", url: "https://feeds.bbci.co.uk/news/rss.xml", category: "🌍 عالمي" },
+            { name: "CNN", url: "https://rss.cnn.com/rss/edition.rss", category: "🌍 عالمي" },
+            { name: "Reuters", url: "https://feeds.reuters.com/reuters/topNews", category: "📰 أخبار" },
+            { name: "الجزيرة", url: "https://www.aljazeera.net/aljazeerarss", category: "🇦🇪 عربي" },
+            { name: "العربية", url: "https://www.alarabiya.net/rss.xml", category: "🇦🇪 عربي" },
+            { name: "TechCrunch", url: "https://techcrunch.com/feed/", category: "💻 تكنولوجيا" },
+            { name: "Wired", url: "https://www.wired.com/feed/rss", category: "💻 تكنولوجيا" },
+            { name: "BBC Sport", url: "https://www.bbc.com/sport/rss.xml", category: "⚽ رياضة" },
+            { name: "Reuters Business", url: "https://feeds.reuters.com/reuters/businessNews", category: "💰 اقتصاد" }
+        ];
+        
+        let allNews = [];
+        
+        async function fetchRSS(url) {
+            try {
+                const proxyUrl = https://api.allorigins.win/get?url=${encodeURIComponent(url)};
+                const response = await fetch(proxyUrl);
+                const data = await response.json();
+                return data.contents;
+              } catch (error) {
+                console.error("Error fetching RSS:", error);
+                return null;
+            }
+        }
+        
+        function parseRSS(xml, sourceName, category) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(xml, "text/xml");
+            const items = doc.querySelectorAll("item");
+            const news = [];
+            
+            items.forEach((item, index) => {
+                if (index < 3) {
+                    const title = item.querySelector("title")?.textContent || "";
+                    const description = item.querySelector("description")?.textContent || "";
+                    const pubDate = item.querySelector("pubDate")?.textContent || "";
+                    
+                    if (title && title.length > 10) {
+                        news.push({
+                            title: title,
+                            summary: description.replace(/<[^>]*>/g, "").substring(0, 200),
+                            category: category,
+                            source: sourceName,
+                            time: pubDate.substring(0, 16),
+                        });
+                    }
+                }
+            });
+            return news;
+        }
+        
+        function generateScript(news) {
+            return AUTOMATED DIGITAL WRITER - Professional Edition
+Platform: TikTok / Instagram Reels / YouTube Shorts
+Category: ${news.category}
+Source: ${news.source}
+Time: ${news.time}
+
+HOOK (First 3 seconds)
+🚨 ${news.title.substring(0, 100)}...
+
+MAIN CONTENT
+According to ${news.source}:
+${news.title}
+${news.summary}
+
+CALL TO ACTION
+✅ Comment your thoughts
+✅ Share this update
+✅ Follow for more
+
+PRODUCTION NOTES
+Duration: 15-60 seconds
+Format: Vertical 9:16
+Hashtags: #News #Breaking
+
+✅ Script ready. One review recommended.;
+        }
+        
+        async function fetchNews() {
+            const grid = document.getElementById("newsGrid");
+            grid.innerHTML = '<div class="loading">جاري تحميل الأخبار...</div>';
+            
+            allNews = [];
+            
+            for (const source of RSS_SOURCES) {
+                try {
+                    const xml = await fetchRSS(source.url);
+                    if (xml) {
+                        const newsItems = parseRSS(xml, source.name, source.category);
+                        allNews.push(...newsItems);
+                    }
+                } catch (e) {
+                    console.error(Error: ${source.name}, e);
+                }
+            }
+            
+            const uniqueNews = [];
+            const titles = new Set();
+            for (const news of allNews) {
+                if (!titles.has(news.title)) {
+                    titles.add(news.title);
+                    uniqueNews.push(news);
+                }
+            }
+            
+            allNews = uniqueNews.slice(0, 24);
+            displayNews();
+            
+            document.getElementById("statusBar").innerHTML = 
+                <div class="status-item">📰 ${allNews.length} خبر</div>
+                <div class="status-item">🕐 ${new Date().toLocaleTimeString()}</div>
+                <div class="status-item">🔄 تحديث تلقائي كل 30 دقيقة</div>
+            ;
+        }
+        
+        function displayNews() {
+            const grid = document.getElementById("newsGrid");
+            
+            if (allNews.length === 0) {
+                grid.innerHTML = '<div class="loading">لا توجد أخبار. اضغط تحديث.</div>';
+                return;
+            }
+            
+            grid.innerHTML = "";
+            
+            allNews.forEach((news, index) => {
+                const card = document.createElement("div");
+                card.className = "news-card";
+                card.innerHTML = `
+                <div class="category">${news.category} | ${news.source}</div>
+                    <div class="title">${news.title.substring(0, 120)}</div>
+                    <div class="summary">${news.summary.substring(0, 150)}...</div>
+                    <div class="meta">🕐 ${news.time || "قبل قليل"}</div>
+                    <button class="btn-generate" onclick="showScript(${index})">🎬 إنشاء سكربت</button>
+                    <div id="script-${index}" class="script-area">
+                        <pre id="content-${index}"></pre>
+                    </div>
+                ;
+                grid.appendChild(card);
+            });
+        }
+        
+        function showScript(index) {
+            const box = document.getElementById(script-${index});
+            const content = document.getElementById(content-${index}`);
+            
+            if (box.style.display === "none" || !box.style.display) {
+                content.textContent = generateScript(allNews[index]);
+                box.style.display = "block";
+            } else {
+                box.style.display = "none";
+            }
+        }
+        
+        fetchNews();
+        setInterval(fetchNews, 30 * 60 * 1000);
+    </script>
+</body>
+</html>
